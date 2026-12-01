@@ -1,4 +1,6 @@
+import { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { wakeUpBackend } from './utils/api';
 import Navbar from './components/Navbar';
 import Home from './pages/Home';
 import Login from './pages/Login';
@@ -15,6 +17,10 @@ import ProtectedRoute from './components/ProtectedRoute';
 import NotificationsPage from './pages/NotificationsPage';
 
 function App() {
+  useEffect(() => {
+    wakeUpBackend();
+  }, []);
+
   return (
     <Router>
       <div className="app-container">

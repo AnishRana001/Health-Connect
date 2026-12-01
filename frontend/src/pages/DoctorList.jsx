@@ -1,7 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { Star, Clock, IndianRupee, ShieldCheck } from 'lucide-react';
-import api from '../utils/api';
+import api, { getApiErrorMessage } from '../utils/api';
 import './DoctorList.css';
 
 /* ── Skeleton placeholder card ───────────────────────── */
@@ -29,20 +29,25 @@ const SkeletonCard = () => (
 const DoctorList = () => {
   const [doctors, setDoctors] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const fetchDoctors = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const { data } = await api.get('/doctors');
+      setDoctors(data);
+    } catch (err) {
+      console.error('Failed to fetch doctors', err);
+      setError(getApiErrorMessage(err, 'Unable to load doctors right now.'));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    const fetchDoctors = async () => {
-      try {
-        const { data } = await api.get('/doctors');
-        setDoctors(data);
-      } catch (error) {
-        console.error('Failed to fetch doctors', error);
-      } finally {
-        setLoading(false);
-      }
-    };
     fetchDoctors();
-  }, []);
+  }, [fetchDoctors]);
 
   return (
     <div className="doctor-list-page animate-fade-in">
@@ -63,6 +68,20 @@ const DoctorList = () => {
             {Array.from({ length: 6 }).map((_, i) => (
               <SkeletonCard key={i} />
             ))}
+          </div>
+        ) : error ? (
+          <div className="empty-state">
+            <div className="empty-state-icon">⏳</div>
+            <h3>Unable to Load Doctors</h3>
+            <p>{error}</p>
+            <button
+              type="button"
+              onClick={fetchDoctors}
+              className="btn btn-primary"
+              style={{ marginTop: '1rem' }}
+            >
+              Try Again
+            </button>
           </div>
         ) : doctors.length === 0 ? (
           <div className="empty-state">

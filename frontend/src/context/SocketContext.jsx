@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useRef, useState, useCallback } f
 import { io } from 'socket.io-client';
 import toast from 'react-hot-toast';
 import { useAuth } from './AuthContext';
-import api from '../utils/api';
+import api, { API_ROOT } from '../utils/api';
 
 // ── SocketContext ──────────────────────────────────────────────────────────────
 // Provides a single Socket.IO connection across the entire application.
@@ -40,9 +40,7 @@ const showNotificationToast = (notification) => {
   });
 };
 
-// Uses VITE_API_URL env variable in production (set on Vercel).
-// Falls back to localhost for local development.
-const SOCKET_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+const SOCKET_URL = API_ROOT;
 
 export const SocketProvider = ({ children }) => {
   const { user } = useAuth();

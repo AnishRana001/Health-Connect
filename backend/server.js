@@ -2,6 +2,7 @@ import 'dotenv/config';
 import http from 'http';
 import express from 'express';
 import cors from 'cors';
+import mongoose from 'mongoose';
 import connectDB from './config/db.js';
 
 // ── Route imports ──────────────────────────────────────────────────────────────
@@ -64,9 +65,17 @@ app.use('/api/admin',         adminRoutes);
 app.use('/api/availability',  availabilityRoutes);
 app.use('/api/notifications', notificationRoutes);   // NEW
 
-// Test route
+// Test & health check routes
 app.get('/', (req, res) => {
   res.send('API is running...');
+});
+
+app.get('/api/health', (req, res) => {
+  const dbReady = mongoose.connection.readyState === 1;
+  res.status(dbReady ? 200 : 503).json({
+    status: dbReady ? 'ok' : 'degraded',
+    db: dbReady ? 'connected' : 'disconnected',
+  });
 });
 
 // ── HTTP Server + Socket.IO ───────────────────────────────────────────────────

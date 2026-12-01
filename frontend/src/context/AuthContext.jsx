@@ -1,5 +1,5 @@
 import { createContext, useState, useEffect, useContext } from 'react';
-import api from '../utils/api';
+import api, { getApiErrorMessage } from '../utils/api';
 
 const AuthContext = createContext();
 
@@ -12,7 +12,11 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     const userInfo = localStorage.getItem('userInfo');
     if (userInfo) {
-      setUser(JSON.parse(userInfo));
+      try {
+        setUser(JSON.parse(userInfo));
+      } catch {
+        localStorage.removeItem('userInfo');
+      }
     }
     setLoading(false);
   }, []);
@@ -24,7 +28,7 @@ export const AuthProvider = ({ children }) => {
       localStorage.setItem('userInfo', JSON.stringify(data));
       return data;
     } catch (error) {
-      throw error.response?.data?.message || 'Login failed';
+      throw getApiErrorMessage(error, 'Login failed');
     }
   };
 
@@ -35,7 +39,7 @@ export const AuthProvider = ({ children }) => {
       localStorage.setItem('userInfo', JSON.stringify(data));
       return data;
     } catch (error) {
-      throw error.response?.data?.message || 'Registration failed';
+      throw getApiErrorMessage(error, 'Registration failed');
     }
   };
 
